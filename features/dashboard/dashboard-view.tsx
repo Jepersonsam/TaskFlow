@@ -31,7 +31,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { createNoteClient, createTaskClient, deleteTaskClient, updateTaskClient } from "@/lib/data/client";
+import {
+  createNoteClient,
+  createTaskClient,
+  deleteTaskClient,
+  updateTaskClient,
+} from "@/lib/data/client";
 import {
   cn,
   formatDateShort,
@@ -222,6 +227,7 @@ export function DashboardView({
       icon: ListTodo,
       tone: "text-[#1E3A5F] dark:text-blue-400",
       bg: "bg-[#1E3A5F]/10 dark:bg-blue-500/15",
+      borderAccent: "border-t-[#1E3A5F] dark:border-t-blue-500",
     },
     {
       label: "To Do",
@@ -229,6 +235,7 @@ export function DashboardView({
       icon: Clock,
       tone: "text-slate-600 dark:text-slate-300",
       bg: "bg-slate-100 dark:bg-slate-800",
+      borderAccent: "border-t-slate-400 dark:border-t-slate-500",
     },
     {
       label: "In Progress",
@@ -236,6 +243,7 @@ export function DashboardView({
       icon: CalendarClock,
       tone: "text-blue-600 dark:text-blue-400",
       bg: "bg-blue-50 dark:bg-blue-950/60",
+      borderAccent: "border-t-blue-500",
     },
     {
       label: "Completed",
@@ -243,6 +251,7 @@ export function DashboardView({
       icon: CheckCircle2,
       tone: "text-emerald-600 dark:text-emerald-400",
       bg: "bg-emerald-50 dark:bg-emerald-950/60",
+      borderAccent: "border-t-emerald-500",
     },
     {
       label: "Overdue",
@@ -250,22 +259,26 @@ export function DashboardView({
       icon: AlertTriangle,
       tone: "text-red-600 dark:text-red-400",
       bg: "bg-red-50 dark:bg-red-950/60",
+      borderAccent: "border-t-red-500",
     },
   ];
 
   return (
     <div className="space-y-6">
       {/* Greeting & Quick Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-border pb-5">
+        <div className="space-y-1">
+          <p className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {format(now, "EEEE, MMMM d, yyyy")}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-[26px] font-semibold tracking-tight text-foreground">
             {greeting}, {displayName}
           </h1>
+          <p className="text-sm text-muted-foreground">
+            Here is an overview of your tasks, deadlines, and pinned notes.
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             variant="outline"
             onClick={handleQuickAddNote}
@@ -287,20 +300,26 @@ export function DashboardView({
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
         {summaryCards.map((item) => {
           const Icon = item.icon;
           return (
-            <Card key={item.label} className="p-4">
+            <Card
+              key={item.label}
+              className={cn(
+                "p-4 border-t-2 transition-shadow hover:shadow-sm",
+                item.borderAccent
+              )}
+            >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">
                   {item.label}
                 </span>
                 <div className={cn("rounded-lg p-1.5", item.bg)}>
-                  <Icon className={cn("h-4 w-4", item.tone)} />
+                  <Icon className={cn("h-3.5 w-3.5", item.tone)} />
                 </div>
               </div>
-              <p className="mt-2 text-2xl font-semibold tracking-tight">
+              <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums">
                 {item.value}
               </p>
             </Card>
@@ -311,24 +330,39 @@ export function DashboardView({
       {/* Completion Rate & 7-Day Productivity Chart */}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CardHeader className="flex flex-row items-start justify-between pb-3">
             <div>
               <CardTitle className="text-base">Weekly Activity</CardTitle>
               <CardDescription>
                 Tasks created vs. completed over the last 7 days
               </CardDescription>
             </div>
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground">Completion rate</p>
-              <p className="text-lg font-semibold text-foreground">
-                {completionRate}%
-              </p>
+            <div className="text-right space-y-1">
+              <div className="flex items-baseline justify-end gap-2">
+                <span className="text-xs text-muted-foreground">Completion</span>
+                <span className="text-lg font-semibold text-foreground tabular-nums">
+                  {completionRate}%
+                </span>
+              </div>
+              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-[#1E3A5F] dark:bg-blue-500 transition-all duration-300"
+                  style={{ width: `${completionRate}%` }}
+                />
+              </div>
             </div>
           </CardHeader>
           <CardContent className="h-[240px] pt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
+              <BarChart
+                data={chartData}
+                margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+              >
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="var(--border)"
+                />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
@@ -344,11 +378,13 @@ export function DashboardView({
                   stroke="var(--muted-foreground)"
                 />
                 <Tooltip
+                  cursor={{ fill: "var(--muted)", opacity: 0.4 }}
                   contentStyle={{
                     backgroundColor: "var(--card)",
                     borderColor: "var(--border)",
                     borderRadius: "8px",
                     fontSize: "12px",
+                    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
                   }}
                 />
                 <Bar
@@ -356,12 +392,14 @@ export function DashboardView({
                   name="Created"
                   fill="#94A3B8"
                   radius={[4, 4, 0, 0]}
+                  barSize={18}
                 />
                 <Bar
                   dataKey="completed"
                   name="Completed"
                   fill="#1E3A5F"
                   radius={[4, 4, 0, 0]}
+                  barSize={18}
                 />
               </BarChart>
             </ResponsiveContainer>
@@ -382,9 +420,10 @@ export function DashboardView({
               Board <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
-          <CardContent className="flex-1 space-y-2.5">
+          <CardContent className="flex-1 space-y-2">
             {todaysTasks.length === 0 ? (
-              <div className="flex h-full min-h-[160px] flex-col items-center justify-center rounded-lg border border-dashed border-border p-4 text-center">
+              <div className="flex h-full min-h-[175px] flex-col items-center justify-center rounded-lg border border-dashed border-border p-4 text-center">
+                <CheckCircle2 className="h-7 w-7 text-emerald-500/70 mb-2" />
                 <p className="text-sm font-medium text-muted-foreground">
                   No pending tasks due today
                 </p>
@@ -409,7 +448,7 @@ export function DashboardView({
                     setEditingTask(task);
                     setTaskDialogOpen(true);
                   }}
-                  className="w-full rounded-lg border border-border p-2.5 text-left transition-colors hover:bg-accent/60 cursor-pointer"
+                  className="w-full rounded-lg border border-border/80 bg-background/40 p-2.5 text-left transition-all hover:border-border hover:bg-accent/60 cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">
@@ -448,11 +487,13 @@ export function DashboardView({
               Calendar <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="space-y-2">
             {upcomingDeadlines.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No upcoming deadlines this week.
-              </p>
+              <div className="rounded-lg border border-dashed border-border py-10 text-center">
+                <p className="text-sm text-muted-foreground">
+                  No upcoming deadlines this week.
+                </p>
+              </div>
             ) : (
               upcomingDeadlines.map((task) => (
                 <button
@@ -462,11 +503,11 @@ export function DashboardView({
                     setEditingTask(task);
                     setTaskDialogOpen(true);
                   }}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-border p-2.5 text-left hover:bg-accent/60 transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/80 p-2.5 text-left hover:border-border hover:bg-accent/60 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{task.title}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       {formatDateShort(task.due_date)}
                     </p>
                   </div>
@@ -499,11 +540,13 @@ export function DashboardView({
               All tasks <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="space-y-2">
             {recentlyUpdated.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No tasks created yet.
-              </p>
+              <div className="rounded-lg border border-dashed border-border py-10 text-center">
+                <p className="text-sm text-muted-foreground">
+                  No tasks created yet.
+                </p>
+              </div>
             ) : (
               recentlyUpdated.map((task) => (
                 <button
@@ -513,11 +556,11 @@ export function DashboardView({
                     setEditingTask(task);
                     setTaskDialogOpen(true);
                   }}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-border p-2.5 text-left hover:bg-accent/60 transition-colors cursor-pointer"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg border border-border/80 p-2.5 text-left hover:border-border hover:bg-accent/60 transition-colors cursor-pointer"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{task.title}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       Updated {formatDateShort(task.updated_at)}
                     </p>
                   </div>
@@ -550,9 +593,9 @@ export function DashboardView({
               All notes <ArrowRight className="h-3 w-3" />
             </Link>
           </CardHeader>
-          <CardContent className="space-y-2.5">
+          <CardContent className="space-y-2">
             {pinnedNotes.length === 0 ? (
-              <div className="py-8 text-center">
+              <div className="rounded-lg border border-dashed border-border py-8 text-center">
                 <p className="text-sm text-muted-foreground">
                   No pinned notes yet.
                 </p>
@@ -570,7 +613,7 @@ export function DashboardView({
                 <Link
                   key={note.id}
                   href={`/notes?note=${note.id}`}
-                  className="block rounded-lg border border-border p-2.5 hover:bg-accent/60 transition-colors"
+                  className="block rounded-lg border border-border/80 p-2.5 hover:border-border hover:bg-accent/60 transition-colors"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-sm font-medium">{note.title}</p>

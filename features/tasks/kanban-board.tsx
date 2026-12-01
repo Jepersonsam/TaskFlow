@@ -81,22 +81,22 @@ function KanbanColumn({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex flex-col rounded-xl border border-border bg-muted/40 p-3 min-h-[420px] transition-colors",
-        isOver && "border-primary/50 bg-primary/5"
+        "flex flex-col rounded-xl border border-border/80 bg-muted/35 p-3 min-h-[440px] transition-all duration-150",
+        isOver && "border-primary/50 bg-primary/[0.04] ring-2 ring-primary/15"
       )}
     >
       <div className="mb-3 flex items-center justify-between px-1">
         <div className="flex items-center gap-2">
           <span className={cn("h-2.5 w-2.5 rounded-full", accentClass)} />
-          <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+          <h3 className="text-[13.5px] font-semibold text-foreground">{title}</h3>
+          <span className="rounded-full bg-card border border-border/80 px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
             {tasks.length}
           </span>
         </div>
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7"
+          className="h-7 w-7 text-muted-foreground hover:text-foreground"
           onClick={() => onAddClick(id)}
           aria-label={`Add task to ${title}`}
         >

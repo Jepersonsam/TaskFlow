@@ -27,11 +27,11 @@
 
 .dark {
   --background: #0B1120;
-  --foreground: #F1F5F9;
+  --foreground: #F8FAFC;
   --card: #111827;
-  --card-foreground: #F1F5F9;
+  --card-foreground: #F8FAFC;
   --popover: #111827;
-  --popover-foreground: #F1F5F9;
+  --popover-foreground: #F8FAFC;
   --primary: #3B82F6;
   --primary-foreground: #FFFFFF;
   --secondary: #1E293B;
@@ -39,7 +39,7 @@
   --muted: #1E293B;
   --muted-foreground: #94A3B8;
   --accent: #1E293B;
-  --accent-foreground: #F1F5F9;
+  --accent-foreground: #F8FAFC;
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
   --border: #1E293B;
@@ -75,11 +75,20 @@
   * {
     border-color: var(--border);
   }
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   body {
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Subtle custom scrollbar */

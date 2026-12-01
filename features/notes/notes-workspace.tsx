@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   Archive,
   ArchiveRestore,
+  ArrowLeft,
   Bold,
   Check,
   Code,
@@ -398,9 +399,14 @@ export function NotesWorkspace({
         </Button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12 min-h-[560px]">
+      <div className="grid gap-4 lg:grid-cols-12 min-h-[600px]">
         {/* Left Pane: Notes List */}
-        <div className="lg:col-span-4 flex flex-col rounded-xl border border-border bg-card p-3 space-y-3">
+        <div
+          className={cn(
+            "lg:col-span-4 flex flex-col rounded-xl border border-border bg-card p-3 space-y-3 shadow-xs",
+            selectedNote && "hidden lg:flex"
+          )}
+        >
           <Tabs
             value={tab}
             onValueChange={(v) => setTab(v as "active" | "archived")}
@@ -486,7 +492,12 @@ export function NotesWorkspace({
         </div>
 
         {/* Right Pane: Editor */}
-        <div className="lg:col-span-8 flex flex-col rounded-xl border border-border bg-card p-4">
+        <div
+          className={cn(
+            "lg:col-span-8 flex flex-col rounded-xl border border-border bg-card p-4 sm:p-6 shadow-xs",
+            !selectedNote && "hidden lg:flex"
+          )}
+        >
           {!selectedNote ? (
             <div className="flex flex-1 flex-col items-center justify-center py-16 text-center">
               <StickyNote className="h-10 w-10 text-muted-foreground/50 mb-3" />
@@ -500,6 +511,16 @@ export function NotesWorkspace({
               {/* Editor Top Actions */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                 <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => selectNote(null)}
+                    className="lg:hidden h-8 px-2"
+                    aria-label="Back to notes list"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Notes
+                  </Button>
                   <Select
                     value={draftCategoryId ?? "none"}
                     onValueChange={(v) => {
@@ -617,7 +638,7 @@ export function NotesWorkspace({
                   );
                 }}
                 placeholder="Note title..."
-                className="border-none px-0 text-xl font-semibold shadow-none focus-visible:ring-0"
+                className="border-none bg-transparent px-0 text-2xl font-bold tracking-tight shadow-none focus-visible:ring-0"
                 aria-label="Note title"
               />
 
