@@ -43,6 +43,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskFormDialog } from "@/features/tasks/task-form-dialog";
 
@@ -71,11 +73,13 @@ export function CalendarView({
     null
   );
   const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
+  const [showCompleted, setShowCompleted] = React.useState(false);
 
   const tasksByDateKey = React.useMemo(() => {
     const map = new Map<string, TaskWithCategory[]>();
     for (const task of tasks) {
       if (!task.due_date) continue;
+      if (!showCompleted && task.status === "done") continue;
       try {
         const key = format(parseISO(task.due_date), "yyyy-MM-dd");
         const list = map.get(key) ?? [];
@@ -86,7 +90,7 @@ export function CalendarView({
       }
     }
     return map;
-  }, [tasks]);
+  }, [tasks, showCompleted]);
 
   const navigate = (dir: -1 | 1) => {
     setCurrentDate((prev) => {
@@ -226,16 +230,32 @@ export function CalendarView({
           </h2>
         </div>
 
-        <Tabs
-          value={mode}
-          onValueChange={(v) => setMode(v as CalendarMode)}
-        >
-          <TabsList>
-            <TabsTrigger value="month">Month</TabsTrigger>
-            <TabsTrigger value="week">Week</TabsTrigger>
-            <TabsTrigger value="day">Day</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2">
+            <Switch
+              id="calendar-show-completed"
+              checked={showCompleted}
+              onCheckedChange={setShowCompleted}
+            />
+            <Label
+              htmlFor="calendar-show-completed"
+              className="text-xs font-medium text-muted-foreground cursor-pointer"
+            >
+              Show completed
+            </Label>
+          </div>
+
+          <Tabs
+            value={mode}
+            onValueChange={(v) => setMode(v as CalendarMode)}
+          >
+            <TabsList>
+              <TabsTrigger value="month">Month</TabsTrigger>
+              <TabsTrigger value="week">Week</TabsTrigger>
+              <TabsTrigger value="day">Day</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
       </div>
 
       {/* Month View */}
