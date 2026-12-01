@@ -35,6 +35,14 @@ import type { Category, TaskWithCategory } from "@/types/database";
 import { useToast } from "@/components/providers/toast-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskFormDialog } from "@/features/tasks/task-form-dialog";
 
@@ -62,6 +70,7 @@ export function CalendarView({
   const [prefillDueDate, setPrefillDueDate] = React.useState<string | null>(
     null
   );
+  const [selectedDay, setSelectedDay] = React.useState<Date | null>(null);
 
   const tasksByDateKey = React.useMemo(() => {
     const map = new Map<string, TaskWithCategory[]>();
@@ -252,9 +261,15 @@ export function CalendarView({
               return (
                 <div
                   key={key}
-                  onClick={() => openNewTaskForDate(day)}
+                  onClick={() => {
+                    if (dayTasks.length > 0) {
+                      setSelectedDay(day);
+                    } else {
+                      openNewTaskForDate(day);
+                    }
+                  }}
                   className={cn(
-                    "min-h-[110px] border-b border-r border-border p-1.5 transition-colors hover:bg-accent/40 cursor-pointer last:border-r-0",
+                    "group min-h-[110px] border-b border-r border-border p-1.5 transition-colors hover:bg-accent/40 cursor-pointer last:border-r-0",
                     !inMonth && "bg-muted/20 text-muted-foreground"
                   )}
                 >
@@ -267,11 +282,25 @@ export function CalendarView({
                     >
                       {format(day, "d")}
                     </span>
-                    {dayTasks.length > 0 && (
-                      <span className="text-[10px] text-muted-foreground">
-                        {dayTasks.length}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1">
+                      {dayTasks.length > 0 && (
+                        <span className="text-[10px] text-muted-foreground">
+                          {dayTasks.length}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openNewTaskForDate(day);
+                        }}
+                        aria-label={`Add task on ${format(day, "MMM d")}`}
+                        title="Add task"
+                        className="rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100 cursor-pointer"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
                   </div>
                   <div className="space-y-1">
                     {dayTasks.slice(0, 3).map((task) => {
@@ -304,9 +333,16 @@ export function CalendarView({
                       );
                     })}
                     {dayTasks.length > 3 && (
-                      <p className="px-1 text-[10px] font-medium text-muted-foreground">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedDay(day);
+                        }}
+                        className="px-1 text-[10px] font-medium text-primary hover:underline cursor-pointer"
+                      >
                         +{dayTasks.length - 3} more
-                      </p>
+                      </button>
                     )}
                   </div>
                 </div>
@@ -482,6 +518,114 @@ export function CalendarView({
           })()}
         </div>
       )}
+
+      {/* Day Tasks Detail Dialog */}
+      <Dialog
+        open={Boolean(selectedDay)}
+        onOpenChange={(open) => !open && setSelectedDay(null)}
+      >
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedDay ? format(selectedDay, "EEEE, MMMM d, yyyy") : ""}
+            </DialogTitle>
+            <DialogDescription>
+              Click a task to view or edit its details.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="max-h-[55vh] space-y-2 overflow-y-auto pr-1">
+            {selectedDay &&
+              (tasksByDateKey.get(format(selectedDay, "yyyy-MM-dd")) ?? [])
+                .map((task) => {
+                  const overdue = isTaskOverdue(task);
+                  return (
+                    <button
+                      key={task.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDay(null);
+                        openTaskDetail(task);
+                      }}
+                      className="flex w-full items-start justify-between gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-accent/60 cursor-pointer"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <p
+                          className={cn(
+                            "text-sm font-medium",
+                            task.status === "done" &&
+                              "line-through text-muted-foreground"
+                          )}
+                        >
+                          {task.title}
+                        </p>
+                        {task.description && (
+                          <p className="text-xs text-muted-foreground line-clamp-2">
+                            {task.description}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          {task.category && (
+                            <span className="inline-flex items-center gap-1 rounded border border-border bg-muted/50 px-1.5 py-0.5 text-[10px] font-medium">
+                              <span
+                                className="h-1.5 w-1.5 rounded-full"
+                                style={{ backgroundColor: task.category.color }}
+                              />
+                              {task.category.name}
+                            </span>
+                          )}
+                          {overdue && (
+                            <span className="text-[10px] font-medium text-red-600 dark:text-red-400">
+                              Overdue
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[10px]",
+                            PRIORITY_CONFIG[task.priority].colorClass
+                          )}
+                        >
+                          {PRIORITY_CONFIG[task.priority].label}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className={cn(
+                            "text-[10px]",
+                            STATUS_CONFIG[task.status].colorClass
+                          )}
+                        >
+                          {STATUS_CONFIG[task.status].label}
+                        </Badge>
+                      </div>
+                    </button>
+                  );
+                })}
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setSelectedDay(null)}
+            >
+              Close
+            </Button>
+            <Button
+              onClick={() => {
+                const target = selectedDay;
+                setSelectedDay(null);
+                if (target) openNewTaskForDate(target);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              New Task
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <TaskFormDialog
         open={dialogOpen}
